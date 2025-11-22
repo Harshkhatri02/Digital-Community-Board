@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Community Board{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold text-center mb-6">Register</h2>
+    {% if form.errors %}
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+        {% for error in form.non_field_errors %}
+            <span>{{ error }}</span>
+        {% endfor %}
+        {% for field in form %}
+            {% for error in field.errors %}
+                <span>{{ error }}</span><br/>
+            {% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <form method="POST" class="space-y-4" id="register-form">
+        {% csrf_token %}
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Username</label>
+            {{ form.username }}
+        </div>
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Email</label>
+            {{ form.email }}
+        </div>
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Password</label>
+            {{ form.password }}
+        </div>
+        <div>
+            <label class="block text-gray-700 font-bold mb-2">Register as</label>
+            {{ form.role }}
+            <p class="text-xs text-gray-500 mt-1">
+                <strong>Publisher/Admin:</strong> Can create and manage boards at <code>/board/manage</code><br>
+                <strong>User/Viewer:</strong> Can view boards at <code>/board/view</code>
+            </p>
+        </div>
+        <div id="admin-code-field" style="display:none;">
+            <label class="block text-gray-700 font-bold mb-2">Admin Code <span class="text-xs text-gray-500">(required if another admin is already registered)</span></label>
+            {{ form.admin_code }}
+        </div>
+        <button type="submit" class="w-full bg-purple-600 text-white font-bold py-2 rounded hover:bg-purple-700">Register</button>
+    </form>
+    <p class="text-center mt-4">
+        Already have an account? <a href="{% url 'login' %}" class="text-blue-600 hover:underline">Login here</a>
+    </p>
+</div>
+<script>
+// Show admin code only if 'Publisher/Admin' selected
+const roleInput = document.getElementById('id_role');
+const codeField = document.getElementById('admin-code-field');
+function updateCode() {
+    if(roleInput.value === 'admin') codeField.style.display = '';
+    else codeField.style.display = 'none';
+}
+if(roleInput){
+    roleInput.addEventListener('change', updateCode);
+    window.addEventListener('DOMContentLoaded', updateCode);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Community Board{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <h2 class="text-3xl font-bold">Your Boards</h2>
+    
+    {% if is_admin %}
+        <div class="mb-6">
+            <a href="/canvas/" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 font-bold">+ Create Board</a>
+        </div>
+    {% endif %}
+
+    {% if boards %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for board in boards %}
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition">
+                    <h3 class="text-xl font-bold mb-2">{{ board.name }}</h3>
+                    <p class="text-gray-600 mb-4">{{ board.description|truncatewords:15 }}</p>
+                    <p class="text-sm text-gray-500 mb-4">Created: {{ board.created_at|date:"M d, Y" }}</p>
+                    
+                    {% if not is_admin %}
+                        <a href="{% url 'board_detail' board.id %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 inline-block">
+                            View Board →
+                        </a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
+            <p>You are not a member of any board yet. Ask an admin to invite you!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

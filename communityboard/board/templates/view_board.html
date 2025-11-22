@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ board.name }} - View Board{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto mt-8 px-4">
+  <div class="bg-white p-6 rounded-lg shadow-lg mb-4">
+    <h1 class="text-3xl font-bold mb-2">{{ board.name }}</h1>
+    <p class="text-gray-600">{{ board.description }}</p>
+    <p class="text-sm text-gray-500 mt-2">Published: {{ board.published_at|date:"M d, Y H:i" }}</p>
+  </div>
+
+  <div id="canvasWrapper" style="position: relative; width: 100%; height: 70vh; border: 2px solid #ccc; overflow: hidden; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+    <canvas id="boardCanvas" style="position: absolute; top: 0; left: 0; background: #fff; width: 100%; height: 100%; display: block;"></canvas>
+  </div>
+
+  <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mt-4">
+    <p class="text-sm">📌 This is a read-only view of the published board. Only members added by the admin can view this board.</p>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('boardCanvas');
+  const wrapper = document.getElementById('canvasWrapper');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = wrapper.clientWidth;
+    canvas.height = wrapper.clientHeight;
+    redraw();
+  }
+
+  new ResizeObserver(resizeCanvas).observe(wrapper);
+  window.addEventListener('load', resizeCanvas);
+
+  // Load and render canvas data
+  let canvasData = {};
+  try {
+    canvasData = {{ canvas_data|safe }};
+  } catch(e) {
+    console.error('Error parsing canvas data:', e);
+    canvasData = {elements: []};
+  }
+  
+  function redraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (canvasData && canvasData.elements) {
+      canvasData.elements.forEach(el => {
+        if (el.type === 'text') {
+          ctx.font = `${el.fontSize}px ${el.fontFamily}`;
+          ctx.fillStyle = el.color;
+          ctx.fillText(el.text, el.x, el.y);
+        } else if (el.type === 'image' && el.imageData) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, el.x, el.y, el.width, el.height);
+          };
+          img.src = el.imageData;
+        }
+      });
+    }
+  }
+
+  // Initial draw
+  setTimeout(redraw, 100);
+</script>
+{% endblock %}
+

@@ -1,0 +1,13 @@
+Community 2 "Hk" admin=HarshKhatri02
+GET home / -> 302
+GET manage_communities /communities/ -> 200
+GET community_detail /community/2/ -> 200
+GET canvas_board /canvas/?community_id=2 -> 200
+Found board 14 "Board 8" (admin HarshKhatri02)
+GET board_detail /board/14/ -> 200
+GET edit_board /board/14/edit/ -> 200
+GET add_comment /board/14/comment/ -> 302
+GET toggle_like /board/14/like/ -> 405
+Testing as member Harsh02
+GET manage_communities (member) /communities/ -> 200
+GET community_detail (member) /community/2/ -> 302
